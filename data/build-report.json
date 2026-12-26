@@ -1,0 +1,25 @@
+{
+  "helsinki": {
+    "file": "data/source/helsinki/Helsinki.osm.pbf",
+    "sha256": "b73e9c2c82054d654209b0127f1c3287d5900d6780a6083bf3a45ead8ba3e5ee",
+    "bytes": 732234,
+    "buildings": 520,
+    "bySource": {
+      "height": 29,
+      "levels": 202,
+      "neighbours": 228,
+      "type": 61
+    },
+    "areaBySource": {
+      "height": 21345,
+      "levels": 242049,
+      "neighbours": 218478,
+      "type": 46955
+    },
+    "parts": 131,
+    "outlinesReplacedByParts": 51,
+    "walkEdges": 4450,
+    "walkLengthM": 94738,
+    "droppedComponents": 25
+  }
+}

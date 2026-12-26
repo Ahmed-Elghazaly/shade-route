@@ -1,0 +1,13 @@
+dist
+dist-demo
+coverage
+node_modules
+test-results
+playwright-report
+src/data/*.json
+data/source
+data/build-report.json
+tests/fixtures
+e2e/fixtures
+scripts/restore-fields.html
+src/sun/spaTables.ts
