@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src 'self' https://overpass-api.de; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Shadeway: walk in the shade</title>
+    <meta
+      name="claude:search"
+      content="A shade route finder for walking: pick a start, an end and a time, and it plans a walk that stays in building shadows, computed from real OpenStreetMap buildings and the exact position of the sun. A map shows every shadow, the shade route beside the shortest route, and a chart of how much shade each route has through the day. Also called a shadow map, sun path planner or cool walking route."
+    />
+    <meta
+      name="description"
+      content="Plan a walk that stays in the shade, from real building heights and the exact position of the sun."
+    />
+    <meta name="theme-color" content="#f4efe6" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script type="module" crossorigin src="./assets/index-C4CAuJVo.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CrxxkQE4.css">
+  </head>
+  <body>
+    <div class="app" id="app">
+      <aside class="panel" id="panel" aria-label="Plan your walk">
+        <header class="brand">
+          <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="22" cy="10" r="6" fill="#f2a600" />
+            <path d="M4 28V14l6-4v18zM12 28V8l7 4v16z" fill="#7a6c60" />
+            <path d="M10 28l14-8 4 8z" fill="#3a428c" opacity="0.45" />
+          </svg>
+          <div>
+            <h1>Shadeway</h1>
+            <p class="tagline">A walk that stays in the shade, from real buildings and the exact sun.</p>
+          </div>
+        </header>
+
+        <section class="block" aria-labelledby="where-h">
+          <h2 id="where-h">Where</h2>
+          <label class="field">
+            <span>Area</span>
+            <select id="area-select"></select>
+          </label>
+          <div class="ends">
+            <label class="field end-field">
+              <span class="pin pin-a" aria-hidden="true">A</span>
+              <select id="from-select" aria-label="Start"></select>
+            </label>
+            <button
+              type="button"
+              class="icon-btn"
+              id="swap"
+              title="Swap start and end"
+              aria-label="Swap start and end"
+            >
+              ⇅
+            </button>
+            <label class="field end-field">
+              <span class="pin pin-b" aria-hidden="true">B</span>
+              <select id="to-select" aria-label="End"></select>
+            </label>
+          </div>
+          <p class="hint">Drag the A and B pins, or tap the map to put one anywhere.</p>
+        </section>
+
+        <section class="block" aria-labelledby="when-h">
+          <h2 id="when-h">When</h2>
+          <div class="row">
+            <label class="field grow">
+              <span>Date</span>
+              <input type="date" id="date" />
+            </label>
+            <label class="field time-field">
+              <span>Leave at</span>
+              <input type="time" id="time" step="300" />
+            </label>
+          </div>
+          <div class="chips" role="group" aria-label="Date presets">
+            <button type="button" class="chip" data-date="today">Today</button>
+            <button type="button" class="chip" data-date="06-21">21 June</button>
+            <button type="button" class="chip" data-date="09-22">22 Sept</button>
+            <button type="button" class="chip" data-date="12-21">21 Dec</button>
+          </div>
+          <div class="time-row">
+            <button
+              type="button"
+              class="icon-btn play"
+              id="play"
+              aria-label="Play the day"
+              title="Play the day"
+            >
+              ▶
+            </button>
+            <input type="range" id="time-slider" min="0" max="1435" step="5" aria-label="Time of day" />
+          </div>
+          <div class="sun-line" id="sun-line" aria-live="polite"></div>
+        </section>
+
+        <section class="block" aria-labelledby="how-h">
+          <h2 id="how-h">How much do you mind the sun?</h2>
+          <input type="range" id="penalty" min="0" max="7" step="1" aria-describedby="penalty-text" />
+          <div class="range-ends"><span>Shortest</span><span>Shade at any cost</span></div>
+          <p class="hint" id="penalty-text"></p>
+          <label class="field">
+            <span>Walking pace</span>
+            <select id="speed">
+              <option value="1.0">Relaxed, 3.6 km/h</option>
+              <option value="1.3">Normal, 4.7 km/h</option>
+              <option value="1.6">Brisk, 5.8 km/h</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="block results" aria-labelledby="res-h" aria-live="polite">
+          <h2 id="res-h">Your walk</h2>
+          <div id="results"><p class="hint">Working out the routes…</p></div>
+        </section>
+
+        <section class="block" aria-labelledby="day-h">
+          <h2 id="day-h">If you left at another time</h2>
+          <div id="day-chart" class="daychart"></div>
+          <p class="hint">Tap the chart to leave at that time.</p>
+        </section>
+
+        <footer class="block about-block">
+          <div id="data-summary" class="data-summary"></div>
+          <div class="footer-buttons">
+            <button type="button" class="link-btn" id="about-open">How it works</button>
+            <button type="button" class="link-btn" id="import-open">Use your own area</button>
+          </div>
+          <p class="attribution" id="attribution">
+            Map data ©
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+              >OpenStreetMap contributors</a
+            >, ODbL.
+          </p>
+        </footer>
+      </aside>
+
+      <main class="map-wrap" id="map-wrap">
+        <canvas
+          id="map"
+          tabindex="0"
+          aria-label="Map. Drag to pan, scroll or pinch to zoom, arrow keys pan, plus and minus zoom."
+        ></canvas>
+        <div class="map-ui top-right">
+          <div class="sundial" id="sundial" aria-hidden="true"></div>
+        </div>
+        <div class="map-ui zoom">
+          <button type="button" class="map-btn" id="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" class="map-btn" id="zoom-out" aria-label="Zoom out">−</button>
+          <button
+            type="button"
+            class="map-btn"
+            id="zoom-fit"
+            aria-label="Show the whole route"
+            title="Show the whole route"
+          >
+            ⤢
+          </button>
+        </div>
+        <div class="map-ui legend" id="legend">
+          <span><i class="lg lg-shade"></i>Route in shade</span>
+          <span><i class="lg lg-sun"></i>Route in sun</span>
+          <span><i class="lg lg-short"></i>Shortest route</span>
+          <span><i class="lg lg-shadow"></i>Shadows now</span>
+          <span><i class="lg lg-est"></i>Estimated height</span>
+        </div>
+        <div class="tooltip" id="tooltip" hidden></div>
+        <div class="popup" id="popup" hidden>
+          <button type="button" id="popup-a"><span class="pin pin-a">A</span>Start here</button>
+          <button type="button" id="popup-b"><span class="pin pin-b">B</span>End here</button>
+        </div>
+      </main>
+    </div>
+
+    <dialog id="about" class="dialog" aria-labelledby="about-h">
+      <button type="button" class="dialog-close" data-close aria-label="Close">×</button>
+      <h2 id="about-h">How it works</h2>
+      <div class="prose">
+        <p>
+          <strong>The sun.</strong> Its position comes from NREL's Solar Position Algorithm (Reda and Andreas,
+          2008), accurate to 0.0003°, with atmospheric refraction. It is checked against the report's own
+          worked example and 400 cases from an independent implementation.
+        </p>
+        <p>
+          <strong>Shadows.</strong> Every building is a solid block from its base to its roof. The shadow that
+          matters to a walker falls on a level plane at head height (1.5 m). Each building's shadow on that
+          plane is computed exactly, as its footprint swept away from the sun, and every street is cut into
+          precise shaded and sunny stretches. Nothing is sampled on a grid.
+        </p>
+        <p>
+          <strong>Heights.</strong> From each building's OpenStreetMap tags: a measured <code>height</code>,
+          or storeys × 3 m. Where nothing is tagged, the height is estimated from tagged buildings nearby, or
+          a default for the kind of building. Estimated buildings are hatched on the map, and every result
+          says how much of its shade comes from tagged buildings alone.
+        </p>
+        <p>
+          <strong>The route.</strong> A search over the real walking network, where a metre in the sun costs
+          as much as the number of shaded metres you choose. The sun moves while you walk, so each street is
+          judged with the sun as it will be when you get there.
+        </p>
+        <p>
+          <strong>Not modelled:</strong> trees, awnings, hills, and the soft edge of a shadow (a few
+          centimetres per metre of its length).
+        </p>
+        <div id="about-data"></div>
+      </div>
+    </dialog>
+
+    <dialog id="import" class="dialog" aria-labelledby="import-h">
+      <button type="button" class="dialog-close" data-close aria-label="Close">×</button>
+      <h2 id="import-h">Use your own area</h2>
+      <div class="prose">
+        <p>
+          Load OpenStreetMap data for any neighbourhood: an <code>.osm.pbf</code> extract, or Overpass JSON.
+        </p>
+        <label class="field">
+          <span>Name</span>
+          <input type="text" id="import-name" value="My area" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Time zone</span>
+          <input type="text" id="import-tz" list="tz-list" autocomplete="off" />
+          <datalist id="tz-list"></datalist>
+        </label>
+        <div id="download-block" class="download-block">
+          <h3>Download from OpenStreetMap</h3>
+          <div class="row">
+            <label class="field grow"
+              ><span>Latitude</span><input type="number" id="dl-lat" step="0.0001" value="30.0444"
+            /></label>
+            <label class="field grow"
+              ><span>Longitude</span><input type="number" id="dl-lon" step="0.0001" value="31.2357"
+            /></label>
+            <label class="field"
+              ><span>Radius (m)</span
+              ><input type="number" id="dl-radius" min="100" max="1200" step="50" value="600"
+            /></label>
+          </div>
+          <button type="button" class="primary" id="dl-go">Download and open</button>
+        </div>
+        <h3>Or open a file</h3>
+        <input type="file" id="import-file" accept=".pbf,.json,application/json" />
+        <details class="query">
+          <summary>The Overpass query to export with overpass-turbo.eu</summary>
+          <pre id="query-text"></pre>
+          <button type="button" class="link-btn" id="copy-query">Copy the query</button>
+        </details>
+        <p class="import-status" id="import-status" role="status"></p>
+      </div>
+    </dialog>
+
+  </body>
+</html>
